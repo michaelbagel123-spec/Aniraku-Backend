@@ -1946,9 +1946,9 @@ func (m *Manager) collectAniPMServers(ctx context.Context, anilistID string, epi
 	return out
 }
 
-// tryAniPM resolves one episode through the AniPM provider (Mochi + Daifuku
-// sources) for explicit provider requests. Mirrors tryZoko: provider owns
-// probing/verification, the manager applies the quality filter.
+// tryAniPM resolves one episode through the AniPM provider (Daifuku backup
+// for ordinary episodes, Nama for beta-only episodes). Warabi is disabled.
+// The provider owns probing/verification; the manager applies quality filtering.
 func (m *Manager) tryAniPM(ctx context.Context, animeID int, episode int, lang, quality string) (*core.StreamResult, error) {
 	for _, prov := range m.providers {
 		apm, ok := prov.(*AniPMProvider)
