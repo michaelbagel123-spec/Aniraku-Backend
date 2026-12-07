@@ -42,10 +42,10 @@ func newAniPMFixture(t *testing.T) *anipmFixture {
 		q := r.URL.Query()
 		w.Header().Set("Content-Type", "application/json")
 		if q.Get("ep") == "1" {
-			fmt.Fprint(w, `{"availability":{"sub":false,"dub":true},"settlarSelection":"SEL-1"}`)
+			fmt.Fprintf(w, `{"availability":{"sub":false,"dub":true},"settlarSelection":"SEL-1","backupEmbed":{"available":true,"source":%q,"kind":"hls"}}`, base+"/m/start")
 			return
 		}
-		fmt.Fprint(w, `{"availability":{"sub":true,"dub":true},"settlarSelection":"SEL-2"}`)
+		fmt.Fprintf(w, `{"availability":{"sub":true,"dub":true},"settlarSelection":"SEL-2","backupEmbed":{"available":true,"source":%q,"kind":"hls"}}`, base+"/m/start")
 	})
 	mux.HandleFunc("/api/anime/settlar/session", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -110,11 +110,11 @@ func TestAniPMResolve(t *testing.T) {
 	if src.Type != "hls" || src.Quality != "auto" || src.Verification != "proxy" {
 		t.Errorf("meta = type %q quality %q verification %q", src.Type, src.Quality, src.Verification)
 	}
-	if len(sr.ServerNames) != 1 || sr.ServerNames[0] != "Warabi" {
-		t.Errorf("ServerNames = %v, want [Warabi]", sr.ServerNames)
+	if len(sr.ServerNames) != 1 || sr.ServerNames[0] != "Daifuku" {
+		t.Errorf("ServerNames = %v, want [Daifuku] (Warabi is disabled)", sr.ServerNames)
 	}
-	if len(src.Subtitles) != 1 || src.Subtitles[0].Lang != "en" {
-		t.Errorf("subtitles = %+v, want 1 English track", src.Subtitles)
+	if len(src.Subtitles) != 0 {
+		t.Errorf("backup subtitles = %+v, want no fabricated subtitle tracks", src.Subtitles)
 	}
 	if sr.Intro == nil || sr.Intro.Start != 10 || sr.Outro == nil || sr.Outro.End != 1400 {
 		t.Errorf("skips = %+v / %+v", sr.Intro, sr.Outro)
