@@ -599,10 +599,9 @@ func (p *AniPMProvider) FindEpisodeSource(ctx context.Context, anilistID string,
 	serverName := anipmBetaName
 	names := []string{serverName}
 
-	// Daifuku (the site's backup server): resolve the backup embed through
-	// the same session chain when the bootstrap offers one. Best-effort —
-	// most episodes have no backup, and a failed backup never costs the
-	// core Mochi source.
+	// Daifuku (the site's backup server): on Nama beta episodes, resolve
+	// the backup embed through the same session chain when offered. Best-effort;
+	// a failed backup never costs the playable Nama source.
 	if backup, ok := p.resolveBackupSource(ctx, boot.BackupEmbed, referer); ok {
 		sources = append(sources, backup)
 		names = append(names, anipmBackupName)
