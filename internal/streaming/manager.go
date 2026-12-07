@@ -1941,7 +1941,7 @@ func (m *Manager) collectAniPMServers(ctx context.Context, anilistID string, epi
 		if sr == nil || len(sr.Sources) == 0 {
 			continue
 		}
-		out = appendNamedServers(out, []string{anipmServerName}, "anipm", lang, sr)
+		out = appendNamedServers(out, []string{anipmBackupName}, "anipm", lang, sr)
 	}
 	return out
 }
