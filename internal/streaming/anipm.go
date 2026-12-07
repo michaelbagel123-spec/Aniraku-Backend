@@ -44,11 +44,8 @@ const (
 	anipmDefaultBase = "https://ani.pm"
 	anipmEmbedBase   = "https://embed.settlar.io"
 	anipmReferer     = "https://ani.pm/"
-	// Server names (sweets theme): Warabi = the soft-sub settlar embed
-	// (warabimochi), Daifuku = the backup embed (a filled mochi), Nama =
-	// the beta embed (raw dough — beta server, for episodes ani.pm flags
-	// beta/betaSub/betaDub).
-	anipmServerName = "Warabi"
+	// Server names (sweets theme). Warabi's unreliable core slot is
+	// intentionally disabled; only the Daifuku backup and Nama beta remain.
 	anipmBackupName = "Daifuku"
 	anipmBetaName   = "Nama"
 	// Chrome 131: embed.settlar.io's Cloudflare 403s the older shared
@@ -485,6 +482,31 @@ func (p *AniPMProvider) FindEpisodeSource(ctx context.Context, anilistID string,
 		p.log.Debug().Str("anilistId", anilistID).Int("episode", episode).Str("lang", langKey).Msg("anipm: bootstrap availability lacks lang")
 		return nil, nil
 	}
+
+	// Warabi's core slot is unreliable in browser playback, so never resolve
+	// or publish it. For ordinary episodes, expose only the independent
+	// Daifuku backup when AniPM offers one; otherwise return nil and let the
+	// manager continue through Kaa, FlixCloud and the remaining providers.
+	// Beta-only episodes are handled below through Nama as before.
+	if !useBeta {
+		backup, ok := p.resolveBackupSource(ctx, boot.BackupEmbed, referer)
+		if !ok {
+			p.log.Debug().Str("anilistId", anilistID).Int("episode", episode).Str("lang", langKey).
+				Msg("anipm: Warabi disabled and Daifuku unavailable")
+			return nil, nil
+		}
+		intro, outro := p.fetchSkip(ctx, series.malID, id, episode, langKey)
+		p.log.Info().Int("animeId", id).Int("episode", episode).Str("lang", langKey).
+			Msg("anipm: resolved Daifuku; Warabi disabled")
+		return &SourceResult{
+			Sources:     []core.Source{backup},
+			Headers:     map[string]string{"Referer": referer, "User-Agent": anipmUserAgent},
+			ServerNames: []string{anipmBackupName},
+			ServerName:  anipmBackupName,
+			Intro:       intro,
+			Outro:       outro,
+		}, nil
+	}
 	if strings.TrimSpace(boot.Selection) == "" {
 		return nil, fmt.Errorf("anipm: no playback selection for episode %d", episode)
 	}
@@ -574,10 +596,7 @@ func (p *AniPMProvider) FindEpisodeSource(ctx context.Context, anilistID string,
 		Subtitles:    subs,
 		Verification: "proxy",
 	}}
-	serverName := anipmServerName
-	if useBeta {
-		serverName = anipmBetaName
-	}
+	serverName := anipmBetaName
 	names := []string{serverName}
 
 	// Daifuku (the site's backup server): resolve the backup embed through
