@@ -23,6 +23,7 @@ fallback order and the `/servers` merge order.
 | `aniwaves` | Nami (Vidplay), Coral (MyCloud), Pearl (DatSaV/savedly), Wavy/Bubbles/Shelly (fallback) | echovideo multi-rendition HLS masters + top savedly mp4 |
 | `megavid` | Vidy | megavid.buzz JSON API (AnimeX-codec files + `/vid/` gateway), language-verified |
 | `zenbu` | Yuzu, Ume (shorekeeper), Ringo, Budo, Kaki, Kuri (encore), Biwa, Ichijiku (roccia), Melon, Suika (carlotta) | zen-bu.cc stream index (`megadown.zen-bu.cc/episodes/<anilistId>/<ep>?provider=<id>`): one `audio`-tagged HLS master per entry on Cloudflare Worker edges, every published URL probed master → child → segment; roccia/carlotta are sub-only, dub entries come only from shorekeeper/encore; label-less sprite tracks are dropped |
+| `anipm` | Daifuku (backup), Nama (beta) | ani.pm direct HLS; unreliable Warabi core slot disabled |
 | `mkissa` | — | removed (2026-11-21, operator) |
 
 Removed providers return a `removed` error naming them explicitly
